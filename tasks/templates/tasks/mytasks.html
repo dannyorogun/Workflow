@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4">
+    <h1 class="text-3xl font-bold mb-6 text-gray-800">My Tasks</h1>
+
+    <ul class="space-y-4">
+        {% for task in tasks %}
+        <li class="bg-white shadow-md rounded-lg p-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <!-- Toggle Button -->
+                <form method="POST" action="{% url 'task_toggle' task.id %}">
+                    {% csrf_token %}
+                    <button class="text-xl">
+                        {% if task.completed %}
+                            <span class="text-green-600">✅</span>
+                        {% else %}
+                            <span class="text-gray-400">⬜</span>
+                        {% endif %}
+                    </button>
+                </form>
+
+                <!-- Task Info -->
+                <div>
+                    <p class="font-semibold">{{ task.title }}</p>
+                    <p class="text-gray-500 text-sm">{{ task.project.name }}</p>
+                </div>
+            </div>
+
+            <!-- Edit/Delete Buttons -->
+            {% if request.user == task.project.owner or request.user == task.assigned_to %}
+            <div class="flex space-x-2">
+                <a href="{% url 'task_edit' task.project.id task.id %}" 
+                   class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded-lg text-sm">Edit</a>
+                <a href="{% url 'task_delete' task.project.id task.id %}" 
+                   class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg text-sm">Delete</a>
+            </div>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="bg-white shadow-md rounded-lg p-4 text-gray-500 text-center">No tasks assigned to you.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

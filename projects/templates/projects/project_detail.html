@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4">
+    <!-- Project Info -->
+    <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ project.name }}</h1>
+        <p class="text-gray-600">{{ project.description }}</p>
+    </div>
+
+    <!-- Add Task Button -->
+    <div class="mb-4">
+        <a href="{% url 'task_create' project.id %}" 
+           class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold">
+           + Add Task
+        </a>
+    </div>
+
+    <!-- Tasks List -->
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">Tasks</h2>
+    <ul class="space-y-4">
+        {% for task in tasks %}
+        <li class="bg-white shadow-md rounded-lg p-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <!-- Toggle Button -->
+                <form method="POST" action="{% url 'task_toggle' task.id %}">
+                    {% csrf_token %}
+                    <button class="text-xl">
+                        {% if task.completed %}
+                            <span class="text-green-600">✅</span>
+                        {% else %}
+                            <span class="text-gray-400">⬜</span>
+                        {% endif %}
+                    </button>
+                </form>
+
+                <!-- Task Info -->
+                <div>
+                    <p class="font-semibold">{{ task.title }}</p>
+                    {% if task.assigned_to %}
+                        <p class="text-gray-500 text-sm">{{ task.assigned_to.username }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Edit/Delete Buttons -->
+            {% if request.user == project.owner or request.user == task.assigned_to %}
+            <div class="flex space-x-2">
+                <a href="{% url 'task_edit' project.id task.id %}" 
+                   class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded-lg text-sm">Edit</a>
+                <a href="{% url 'task_delete' project.id task.id %}" 
+                   class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg text-sm">Delete</a>
+            </div>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="bg-white shadow-md rounded-lg p-4 text-gray-500 text-center">
+            No tasks yet
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Back Button -->
+    <div class="mt-6">
+        <a href="{% url 'project_list' %}" 
+           class="text-blue-600 hover:text-blue-800 font-semibold">← Back to Projects</a>
+    </div>
+</div>
+{% endblock %}

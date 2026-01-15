@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4">
+    <!-- Header with Create Button -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Projects</h1>
+        <a href="{% url 'project_create' %}" 
+           class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold">
+           + Create New Project
+        </a>
+    </div>
+
+    <!-- Projects List -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for project in projects %}
+        <div class="bg-white shadow-md rounded-lg p-6 flex flex-col justify-between">
+            <a href="{% url 'project_detail' project.pk %}" class="text-xl font-bold text-gray-800 hover:text-blue-600">
+                {{ project.name }}
+            </a>
+            
+            <!-- Actions for owner -->
+            {% if project.owner == user %}
+            <div class="mt-4 flex space-x-2">
+                <a href="{% url 'project_edit' project.pk %}" 
+                   class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded-lg text-sm">
+                   Edit
+                </a>
+                <a href="{% url 'project_delete' project.pk %}" 
+                   class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg text-sm">
+                   Delete
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-gray-500 text-center col-span-full">No projects yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

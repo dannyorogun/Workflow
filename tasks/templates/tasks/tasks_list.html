@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+
+{% block title %}Tasks List{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">
+            Tasks for {{ project.name }}
+        </h2>
+        <a href="{% url 'task_create' project.id %}" 
+           class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold">
+           + Add Task
+        </a>
+    </div>
+
+    <ul class="space-y-4">
+        {% for task in tasks %}
+        <li class="bg-white shadow-md rounded-lg p-4 flex justify-between items-center">
+            <div>
+                <p class="font-semibold">{{ task.title }}</p>
+                <p class="text-gray-500 text-sm">{{ task.status }}</p>
+            </div>
+
+            {% if user == project.owner %}
+            <div class="flex space-x-2">
+                <a href="{% url 'task_edit' project.id task.id %}" 
+                   class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded-lg text-sm">Edit</a>
+                <a href="{% url 'task_delete' project.id task.id %}" 
+                   class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg text-sm">Delete</a>
+            </div>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="bg-white shadow-md rounded-lg p-4 text-gray-500 text-center">
+            No tasks yet for this project.
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
